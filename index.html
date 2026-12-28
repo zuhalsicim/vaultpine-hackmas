@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultPine — Zero-Secret Personal Knowledge Vault on Fly.io Sprites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070e0c;
+      --bg-elev: #0d1915;
+      --bg-card: #11211c;
+      --bg-soft: #172b25;
+      --border: #1f3c33;
+      --border-hi: #2d594b;
+      --text: #eaf4f0;
+      --muted: #8ea99f;
+      --pine: #10b981;
+      --pine-dim: rgba(16, 185, 129, 0.14);
+      --copper: #f59e0b;
+      --copper-dim: rgba(245, 158, 11, 0.14);
+      --sky: #38bdf8;
+      --sky-dim: rgba(56, 189, 248, 0.13);
+      --rose: #fb7185;
+      --radius: 14px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Space Grotesk", "Inter", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+    body {
+      background-image:
+        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(760px 380px at 90% -5%, rgba(245, 158, 11, 0.10), transparent 60%);
+      min-height: 100vh;
+    }
+    .shell { max-width: 1220px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #065f46);
+      display: grid; place-items: center; box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .brand h1 { margin: 0; font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .shield-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; font-family: var(--mono);
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+    }
+    .pill.ok { border-color: rgba(16,185,129,0.5); background: var(--pine-dim); color: #6ee7b7; }
+    .pill.copper { border-color: rgba(245,158,11,0.45); background: var(--copper-dim); color: #fcd34d; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pine); box-shadow: 0 0 8px var(--pine); }
+    .dot.warn { background: var(--copper); box-shadow: 0 0 8px var(--copper); }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px; margin: 18px 0 22px;
+    }
+    .conn-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; transition: border-color .15s;
+    }
+    .conn-card:hover { border-color: var(--border-hi); }
+    .conn-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .conn-sub { margin-top: 6px; font-size: 12px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: var(--pine-dim); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);
+    }
+    .badge.err { background: rgba(251,113,133,0.14); color: #fda4af; border-color: rgba(251,113,133,0.4); }
+
+    /* Nav Tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+      background: var(--bg-elev); padding: 6px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); padding: 9px 15px;
+      border-radius: 8px; font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .tab-btn.active { background: var(--bg-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-hi); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Grid */
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 6px; font-family: var(--display); font-size: 18px; letter-spacing: -0.01em; }
+    .card h3 { margin: 0 0 8px; font-family: var(--display); font-size: 15px; }
+    .hint { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+
+    /* Inputs & Buttons */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    input[type="text"], select, textarea {
+      width: 100%; background: var(--bg-elev); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-family: var(--sans); font-size: 14px; outline: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--pine); box-shadow: 0 0 0 3px rgba(16,185,129,0.14); }
+    textarea { min-height: 140px; resize: vertical; font-family: var(--mono); font-size: 12.5px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border-hi); background: var(--bg-soft); color: var(--text);
+      padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 13.5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--pine); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; color: #032219; }
+    .btn.copper { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fbbf24; color: #1c1002; }
+    .btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--muted);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--pine); color: var(--text); }
+
+    /* Search Results */
+    .answer-box {
+      background: linear-gradient(180deg, rgba(16,185,129,0.09), rgba(17,33,28,0.8));
+      border: 1px solid rgba(16,185,129,0.4); border-radius: 12px; padding: 16px; margin-top: 16px;
+      white-space: pre-wrap; font-size: 13.5px;
+    }
+    .hit-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-top: 12px;
+    }
+    .hit-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+    .hit-title { font-weight: 700; font-size: 14.5px; }
+    .scores { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 11.5px; }
+    .score-pill { padding: 3px 8px; border-radius: 6px; background: var(--bg-soft); border: 1px solid var(--border); }
+    .score-pill.rerank { background: var(--copper-dim); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .score-pill.vec { background: var(--sky-dim); border-color: rgba(56,189,248,0.4); color: #7dd3fc; }
+    .snippet { margin: 10px 0; font-size: 13px; color: #c7dcd3; white-space: pre-wrap; }
+    .status-line { margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .status-line.ok { color: #6ee7b7; }
+    .status-line.err { color: var(--rose); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-family: var(--mono); }
+    code { font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 6px; }
+    pre {
+      background: #060b09; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; color: #a7f3d0;
+    }
+    audio { width: 100%; margin-top: 10px; height: 38px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 5, 0.78); display: none;
+      place-items: center; padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(760px, 100%); max-height: 85vh; overflow: auto;
+      background: var(--bg-card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#032219" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 12h4l-3 7h14l-3-7h4L12 2z"></path>
+            <path d="M12 19v3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>VaultPine</h1>
+          <p>Zero-Secret Personal Knowledge &amp; Audit Agent · Fly.io Sprite + Box + Pinecone + WorkOS + Deepgram</p>
+        </div>
+      </div>
+      <div class="shield-group">
+        <span class="pill ok" id="zeroSecretBadge"><span class="dot"></span> 0 RAW SECRETS IN SPRITE ENV</span>
+        <span class="pill copper" id="chainBadge">SHA-256 AUDIT CHAIN: CHECKING…</span>
+        <button class="btn sm ghost" id="refreshAllBtn" type="button">↻ Refresh Telemetry</button>
+      </div>
+    </header>
+
+    <section class="telemetry" id="telemetryGrid" aria-label="Sprites Connector Telemetry">
+      <div class="conn-card"><div class="conn-head"><span>Box (OAuth)</span><span class="badge">…</span></div><div class="conn-sub">Connecting…</div></div>
+      <div class="conn-card"><div class="conn-head"><span>Pinecone (1024d)</span><span class="badge">…</span></div><div class="conn-sub">Connecting…</div></div>
+      <div class="conn-card"><div class="conn-head"><span>WorkOS Identity</span><span class="badge">…</span></div><div class="conn-sub">Connecting…</div></div>
+      <div class="conn-card"><div class="conn-head"><span>Deepgram Voice</span><span class="badge">…</span></div><div class="conn-sub">Connecting…</div></div>
+      <div class="conn-card"><div class="conn-head"><span>GitHub (OAuth)</span><span class="badge">…</span></div><div class="conn-sub">Connecting…</div></div>
+      <div class="conn-card"><div class="conn-head"><span>Fly.io Machines</span><span class="badge">…</span></div><div class="conn-sub">Connecting…</div></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="search" type="button">🔎 Semantic Search &amp; Voice Q&amp;A</button>
+      <button class="tab-btn" data-tab="ingest" type="button">📥 Ingest to Box + Pinecone</button>
+      <button class="tab-btn" data-tab="box" type="button">📦 Box Vault &amp; Sync</button>
+      <button class="tab-btn" data-tab="workos" type="button">🛡️ WorkOS Governance &amp; Audit</button>
+      <button class="tab-btn" data-tab="proof" type="button">🔐 Zero-Secret Proof</button>
+    </nav>
+
+    <!-- TAB 1: SEARCH & VOICE Q&A -->
+    <section class="panel active" id="tab-search">
+      <div class="card">
+        <h2>3-Stage Pinecone RAG + Box Citations + Deepgram Voice Briefing</h2>
+        <p class="hint">
+          Embeds your query via <code>llama-text-embed-v2</code>, searches Pinecone <code>vaultpine-docs</code>, reranks with <code>bge-reranker-v2-m3</code>, and links straight to the archived Box source file.
+        </p>
+        <div class="row">
+          <input id="searchInput" type="text" style="flex:1; min-width:260px;" placeholder="Ask anything across your Box vault &amp; ingested GitHub repos…" />
+          <button class="btn primary" id="searchBtn" type="button">Search &amp; Rerank</button>
+          <button class="btn copper" id="recordBtn" type="button">🎙️ Voice Ask (Nova-3)</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <span style="font-size:12px; color:var(--muted);">Try:</span>
+          <button class="chip q-chip" type="button">How does VaultPine eliminate raw API keys inside the Sprite?</button>
+          <button class="chip q-chip" type="button">What are our Box and Pinecone non-destructive security guardrails?</button>
+          <button class="chip q-chip" type="button">Summarize our Fly.io Sprites and GitHub repositories</button>
+        </div>
+        <div id="searchStatus" class="status-line"></div>
+
+        <div id="searchResultWrap" style="display:none;">
+          <div class="answer-box" id="answerBox"></div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn sm primary" id="speakAnswerBtn" type="button">🔊 Speak Briefing (Deepgram Aura-2)</button>
+            <button class="btn sm" id="archiveDigestBtn" type="button">📦 Archive Q&amp;A Digest to Box</button>
+            <span id="stageMeta" class="status-line" style="margin:0;"></span>
+          </div>
+          <div id="audioPlayerWrap"></div>
+          <div id="hitsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INGEST -->
+    <section class="panel" id="tab-ingest">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Archive Document → Box + Index in Pinecone</h2>
+          <p class="hint">Uploads formatted Markdown to your real Box folder (auto-versioning on name collision!), embeds chunks via Pinecone Inference, upserts vectors, and logs a WorkOS-bound SHA-256 audit entry.</p>
+          <div class="row" style="margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--muted);">Templates:</span>
+            <button class="chip tpl-chip" data-tpl="adr" type="button">Zero-Secret ADR</button>
+            <button class="chip tpl-chip" data-tpl="incident" type="button">Holiday Incident Postmortem</button>
+            <button class="chip tpl-chip" data-tpl="checklist" type="button">Production Launch Checklist</button>
+          </div>
+          <label for="docTitle">Document Title</label>
+          <input id="docTitle" type="text" placeholder="e.g. Q1 Fly.io Sprite Security Architecture" />
+          <label for="docCategory">Category</label>
+          <select id="docCategory">
+            <option value="architecture">Architecture</option>
+            <option value="compliance">Compliance &amp; Audit</option>
+            <option value="incident">Incident Postmortem</option>
+            <option value="research">Research Note</option>
+            <option value="holiday-brief">Holiday Ops Brief</option>
+          </select>
+          <label for="docContent">Markdown Content</label>
+          <textarea id="docContent" placeholder="Write notes, specs, postmortems, or compliance docs…"></textarea>
+          <div class="row" style="margin-top:14px;">
+            <button class="btn primary" id="ingestDocBtn" type="button">Archive to Box &amp; Index in Pinecone</button>
+          </div>
+          <div id="ingestDocStatus" class="status-line"></div>
+        </div>
+
+        <div class="card">
+          <h2>One-Click GitHub Repo → Box + Pinecone</h2>
+          <p class="hint">Fetches live repository metadata, recent commits, and README through the Fly.io GitHub OAuth Connector, archives the snapshot in Box, and indexes all chunks in Pinecone.</p>
+          <label for="ghRepoInput">GitHub Repository (owner/repo)</label>
+          <input id="ghRepoInput" type="text" value="superfly/flyctl" placeholder="owner/repo" />
+          <div class="row" style="margin-top:10px;">
+            <button class="chip gh-chip" type="button">superfly/flyctl</button>
+            <button class="chip gh-chip" type="button">zuhalsicim/sweaterclaus-hackmas</button>
+            <button class="chip gh-chip" type="button">zuhalsicim/nullwitness</button>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <button class="btn copper" id="ingestGhBtn" type="button">Ingest GitHub Repo</button>
+          </div>
+          <div id="ingestGhStatus" class="status-line"></div>
+
+          <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">
+            <h3>Pipeline Guarantee</h3>
+            <p class="hint" style="margin-bottom:0;">
+              Every ingest executes 4 real off-Sprite connector hops:<br/>
+              1. <code>Box /upload/files/content</code> (or <code>/upload/files/:id/content</code> on version bump)<br/>
+              2. <code>Pinecone /embed</code> (<code>llama-text-embed-v2</code>, 1024-dim)<br/>
+              3. <code>Pinecone /indexes/vaultpine-docs/vectors/upsert</code><br/>
+              4. <code>WorkOS</code> verified actor bound into SHA-256 SQLite audit chain
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOX VAULT -->
+    <section class="panel" id="tab-box">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2>Live Box Knowledge Vault</h2>
+            <p class="hint" style="margin-bottom:0;">Real files stored in Box folder <code>VaultPine Knowledge Vault</code> (ID: <code>452042421127</code>) accessed via Fly.io Box OAuth Connector.</p>
+          </div>
+          <div class="row">
+            <button class="btn sm" id="refreshBoxBtn" type="button">↻ Refresh Box</button>
+            <button class="btn sm primary" id="syncBoxBtn" type="button">⚡ Sync Unindexed Box Files → Pinecone</button>
+          </div>
+        </div>
+        <div id="boxSyncStatus" class="status-line"></div>
+        <div style="overflow-x:auto; margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Box File</th>
+                <th>Box ID</th>
+                <th>Size</th>
+                <th>Pinecone Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="boxTableBody">
+              <tr><td colspan="5" style="color:var(--muted);">Loading live Box folder…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WORKOS & AUDIT -->
+    <section class="panel" id="tab-workos">
+      <div class="grid-2">
+        <div class="card">
+          <h2>WorkOS Identity &amp; Organization Policy</h2>
+          <p class="hint">Resolved live via Fly.io Custom API Connector to <code>https://api.workos.com</code> with zero WorkOS keys inside the Sprite.</p>
+          <div id="workosCardBody" style="font-size:13.5px; color:var(--muted);">Loading WorkOS identity…</div>
+          <div class="row" style="margin-top:16px;">
+            <a id="authkitLink" href="https://systematic-sparrow-32-staging.authkit.app/" target="_blank" rel="noopener noreferrer" class="btn primary sm" style="text-decoration:none;">Open WorkOS AuthKit Hosted Sign-In ↗</a>
+            <button class="btn sm ghost" id="refreshWorkosBtn" type="button">↻ Verify Policy &amp; Chain</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Ledger</h2>
+          <p class="hint">Every Box upload, Pinecone search, and Deepgram voice briefing hashes the prior record + WorkOS actor &amp; org ID.</p>
+          <pre id="chainSummaryPre">Verifying…</pre>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Audit Trail</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Time (UTC)</th><th>Action</th><th>Connectors</th><th>WorkOS Actor</th><th>Summary</th><th>SHA-256</th></tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <tr><td colspan="6" style="color:var(--muted);">Loading audit ledger…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ZERO-SECRET PROOF -->
+    <section class="panel" id="tab-proof">
+      <div class="card">
+        <h2>Live Runtime Proof: Zero Secrets Inside the Sprite</h2>
+        <p class="hint">Direct live output from <code>GET /api/vault/proof</code> verifying <code>os.environ</code> contains 0 credential variables while all 6 Fly.io Sprites Connectors authenticate off-VM.</p>
+        <pre id="proofPre">Loading runtime proof…</pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- Box Live File Viewer Modal -->
+  <div class="modal-backdrop" id="fileModal">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 id="modalTitle" style="margin:0; font-family:var(--display); font-size:18px;">Box File</h2>
+        <button class="btn sm ghost" id="closeModalBtn" type="button">✕ Close</button>
+      </div>
+      <div id="modalMeta" class="status-line" style="margin-bottom:10px;"></div>
+      <pre id="modalContent" style="white-space:pre-wrap; max-height:55vh; color:#e2f3ec;"></pre>
+    </div>
+  </div>
+
+  <script>
+    const state = { lastSearch: null, recorder: null, chunks: [] };
+
+    const TEMPLATES = {
+      adr: {
+        title: "ADR-014: Zero-Secret Agent Execution on Fly.io Sprites",
+        category: "architecture",
+        content: "## Decision\nAll third-party API credentials (Box OAuth, Pinecone, WorkOS, Deepgram, GitHub, Fly Machines) MUST reside exclusively inside the Fly.io Sprites Connector Gateway.\n\n## Security Invariants\n- The Sprite environment contains 0 raw tokens or API keys.\n- Even if untrusted prompt injection compromises a subprocess, no bearer tokens can be exfiltrated from memory or disk.\n- Hardware-enforced connector scopes block destructive operations: Box prevents file deletion and sharing administration; Pinecone prevents index deletion."
+      },
+      incident: {
+        title: "Holiday Deploy Postmortem: Midnight Cache Stampede",
+        category: "incident",
+        content: "## Summary\nAt 23:42 UTC on December 24, a holiday traffic spike triggered simultaneous cold-cache recomputation across 4 edge workers.\n\n## Root Cause\nMissing jitter on TTL expiration combined with unbounded concurrent upstream retries.\n\n## Remediation\n1. Enabled single-flight request coalescing + 15% TTL jitter.\n2. Moved long-lived research snapshots to Box with versioned uploads.\n3. Indexed incident playbooks in Pinecone with BGE cross-encoder reranking for sub-second SRE triage."
+      },
+      checklist: {
+        title: "Production Launch Governance Checklist (WorkOS + Box + Pinecone)",
+        category: "compliance",
+        content: "## Pre-Flight Gate\n1. Confirm WorkOS verified user identity and organization membership before mutating shared knowledge.\n2. Archive every signed design artifact to Box with immutable version history.\n3. Verify Pinecone vector count and cross-encoder rerank accuracy against golden evaluation queries.\n4. Confirm SHA-256 audit chain integrity reports valid=true."
+      }
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, opts);
+      const data = await res.json().catch(() => ({ ok: false, error: "Invalid JSON response" }));
+      return { status: res.status, data };
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-" + tab).classList.add("active");
+        if (tab === "box") loadBoxFiles();
+        if (tab === "workos") loadWorkosAudit();
+        if (tab === "proof") loadProof();
+      });
+    });
+
+    async function loadTelemetry() {
+      const { data } = await api("/api/status");
+      if (!data.ok) return;
+      const badge = document.getElementById("zeroSecretBadge");
+      badge.innerHTML = `<span class="dot ${data.zero_secrets ? "" : "warn"}"></span> ${data.raw_secrets_in_env} RAW SECRETS IN SPRITE ENV`;
+      const chain = data.audit_chain || {};
+      document.getElementById("chainBadge").textContent =
+        `SHA-256 AUDIT CHAIN: ${chain.valid ? "VERIFIED" : "ALERT"} (${chain.entries || 0} EVENTS)`;
+
+      const c = data.connectors;
+      const cards = [
+        { name: "Box (OAuth)", ok: c.box.ok, badge: c.box.ok ? `HTTP ${c.box.http}` : "ERR", sub: `${c.box.file_count} files · ${c.box.latency_ms}ms` },
+        { name: "Pinecone (1024d)", ok: c.pinecone.ok, badge: c.pinecone.ok ? `${c.pinecone.vector_count} vecs` : "ERR", sub: `${c.pinecone.index} · ${c.pinecone.latency_ms}ms` },
+        { name: "WorkOS Identity", ok: c.workos.ok, badge: c.workos.ok ? "VERIFIED" : "ERR", sub: `${c.workos.actor_name} · ${c.workos.org_name}` },
+        { name: "Deepgram Voice", ok: c.deepgram.ok, badge: "READY", sub: `${c.deepgram.tts_model} / ${c.deepgram.stt_model}` },
+        { name: "GitHub (OAuth)", ok: c.github.ok, badge: c.github.ok ? `@${c.github.login}` : "ERR", sub: `OAuth Vault · ${c.github.latency_ms}ms` },
+        { name: "Fly.io Machines", ok: c.fly_machines.ok, badge: c.fly_machines.ok ? `${c.fly_machines.total_apps} apps` : "ERR", sub: `Gateway · ${c.fly_machines.latency_ms}ms` },
+      ];
+      document.getElementById("telemetryGrid").innerHTML = cards.map(item => `
+        <div class="conn-card">
+          <div class="conn-head">
+            <span>${esc(item.name)}</span>
+            <span class="badge ${item.ok ? "" : "err"}">${esc(item.badge)}</span>
+          </div>
+          <div class="conn-sub">${esc(item.sub)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function runSearch(query) {
+      const q = (query ?? document.getElementById("searchInput").value).trim();
+      if (!q) return;
+      document.getElementById("searchInput").value = q;
+      const st = document.getElementById("searchStatus");
+      st.className = "status-line";
+      st.textContent = "Running Pinecone embed (llama-text-embed-v2) → vector query → BGE cross-encoder rerank…";
+      document.getElementById("searchBtn").disabled = true;
+      try {
+        const { data } = await api("/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: q })
+        });
+        renderSearchResult(data);
+      } finally {
+        document.getElementById("searchBtn").disabled = false;
+      }
+    }
+
+    function renderSearchResult(data) {
+      const st = document.getElementById("searchStatus");
+      if (!data.ok) {
+        st.className = "status-line err";
+        st.textContent = "Search error: " + (data.error || "Unknown error");
+        return;
+      }
+      state.lastSearch = data;
+      st.className = "status-line ok";
+      st.textContent = `Completed 3-stage Pinecone RAG in ${data.latency_ms}ms (${(data.results || []).length} reranked passages).`;
+      document.getElementById("searchResultWrap").style.display = "block";
+      document.getElementById("answerBox").textContent = data.answer || "";
+      document.getElementById("audioPlayerWrap").innerHTML = "";
+      const s = data.stages || {};
+      document.getElementById("stageMeta").textContent =
+        `Embed: ${s.embed_model || "llama-text-embed-v2"} · Candidates: ${s.candidates_retrieved || 0} · Rerank: ${s.rerank_model || "bge-reranker-v2-m3"}`;
+
+      const hitsEl = document.getElementById("hitsContainer");
+      hitsEl.innerHTML = (data.results || []).map(h => `
+        <div class="hit-card">
+          <div class="hit-top">
+            <div class="hit-title">#${h.rank} · ${esc(h.title)} <code style="margin-left:6px;">Box #${esc(h.box_file_id)}</code></div>
+            <div class="scores">
+              <span class="score-pill vec">Vector Cosine: ${(h.vector_score * 100).toFixed(1)}%</span>
+              <span class="score-pill rerank">BGE Rerank: ${(h.rerank_score * 100).toFixed(1)}%</span>
+              <button class="btn sm ghost" type="button" onclick="openBoxFile('${esc(h.box_file_id)}')">📄 Read from Box</button>
+            </div>
+          </div>
+          <div class="snippet">${esc(h.snippet)}</div>
+          <div style="font-size:11.5px; color:var(--muted); font-family:var(--mono);">
+            File: ${esc(h.box_name)} · Category: ${esc(h.category)} · Source: ${esc(h.source)}
+          </div>
+        </div>
+      `).join("");
+      loadTelemetry();
+    }
+
+    async function speakLastAnswer() {
+      if (!state.lastSearch || !state.lastSearch.answer) return;
+      const btn = document.getElementById("speakAnswerBtn");
+      btn.disabled = true;
+      btn.textContent = "🔊 Synthesizing Aura-2 audio…";
+      try {
+        const { data } = await api("/api/briefing/audio", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: `VaultPine briefing for ${state.lastSearch.query}. ${state.lastSearch.answer}` })
+        });
+        if (data.ok) {
+          document.getElementById("audioPlayerWrap").innerHTML = `
+            <audio controls autoplay src="${esc(data.audio_url)}"></audio>
+            <div class="status-line ok">Generated ${(data.bytes / 1024).toFixed(1)} KB MP3 via zero-secret Deepgram ${esc(data.model)} connector.</div>
+          `;
+        } else {
+          document.getElementById("audioPlayerWrap").innerHTML = `<div class="status-line err">${esc(data.error)}</div>`;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔊 Speak Briefing (Deepgram Aura-2)";
+      }
+    }
+
+    async function archiveLastDigest() {
+      if (!state.lastSearch) return;
+      const btn = document.getElementById("archiveDigestBtn");
+      btn.disabled = true;
+      try {
+        const md = `## Query\n${state.lastSearch.query}\n\n## Grounded Synthesis\n${state.lastSearch.answer}\n\n## Ranked Citations\n` +
+          (state.lastSearch.results || []).map(r => `- **${r.title}** (Box #${r.box_file_id}) — Vector ${(r.vector_score*100).toFixed(1)}%, Rerank ${(r.rerank_score*100).toFixed(1)}%`).join("\n");
+        const { data } = await api("/api/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: "Digest: " + state.lastSearch.query.slice(0, 60),
+            category: "research",
+            source: "vaultpine-digest",
+            content: md
+          })
+        });
+        const st = document.getElementById("searchStatus");
+        st.className = "status-line " + (data.ok ? "ok" : "err");
+        st.textContent = data.ok
+          ? `Archived Q&A Digest to Box (#${data.box.file_id}) and indexed ${data.pinecone.chunks_upserted} vectors in Pinecone!`
+          : `Archive failed: ${data.error}`;
+        loadTelemetry();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById("recordBtn");
+      const st = document.getElementById("searchStatus");
+      if (state.recorder && state.recorder.state === "recording") {
+        state.recorder.stop();
+        btn.textContent = "🎙️ Transcribing (Nova-3)…";
+        btn.disabled = true;
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        st.className = "status-line err";
+        st.textContent = "Browser microphone capture unavailable in this context.";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.chunks = [];
+        const mr = new MediaRecorder(stream);
+        mr.ondataavailable = e => { if (e.data.size > 0) state.chunks.push(e.data); };
+        mr.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(state.chunks, { type: mr.mimeType || "audio/webm" });
+          st.className = "status-line";
+          st.textContent = "Sending voice query to Deepgram Nova-3 STT → Pinecone RAG → Deepgram Aura-2…";
+          try {
+            const { data } = await api("/api/voice/ask", {
+              method: "POST",
+              headers: { "Content-Type": blob.type || "audio/webm" },
+              body: blob
+            });
+            if (!data.ok) {
+              st.className = "status-line err";
+              st.textContent = data.error || "Voice query failed.";
+            } else {
+              document.getElementById("searchInput").value = data.transcript;
+              renderSearchResult(data.search);
+              st.textContent = `Transcribed (${(data.confidence * 100).toFixed(1)}%): "${data.transcript}"`;
+              if (data.audio && data.audio.audio_url) {
+                document.getElementById("audioPlayerWrap").innerHTML = `
+                  <audio controls autoplay src="${esc(data.audio.audio_url)}"></audio>
+                `;
+              }
+            }
+          } finally {
+            btn.textContent = "🎙️ Voice Ask (Nova-3)";
+            btn.disabled = false;
+          }
+        };
+        state.recorder = mr;
+        mr.start();
+        btn.textContent = "⏹ Stop & Ask";
+        st.className = "status-line ok";
+        st.textContent = "Listening… speak your question, then click Stop & Ask.";
+      } catch (err) {
+        st.className = "status-line err";
+        st.textContent = "Mic permission declined: " + err.message;
+      }
+    }
+
+    async function ingestDoc() {
+      const title = document.getElementById("docTitle").value.trim();
+      const category = document.getElementById("docCategory").value;
+      const content = document.getElementById("docContent").value.trim();
+      const st = document.getElementById("ingestDocStatus");
+      if (!title || !content) {
+        st.className = "status-line err";
+        st.textContent = "Enter both a title and markdown content.";
+        return;
+      }
+      st.className = "status-line";
+      st.textContent = "Uploading to Box → embedding via Pinecone llama-text-embed-v2 → upserting vectors…";
+      document.getElementById("ingestDocBtn").disabled = true;
+      try {
+        const { data } = await api("/api/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, category, content })
+        });
+        st.className = "status-line " + (data.ok ? "ok" : "err");
+        st.textContent = data.ok
+          ? `${data.versioned ? "Updated Box file version" : "Uploaded new Box file"} #${data.box.file_id} (${data.box.name}) + upserted ${data.pinecone.chunks_upserted} vectors into Pinecone!`
+          : `Ingest error: ${data.error}`;
+        loadTelemetry();
+      } finally {
+        document.getElementById("ingestDocBtn").disabled = false;
+      }
+    }
+
+    async function ingestGithub() {
+      const repo = document.getElementById("ghRepoInput").value.trim();
+      const st = document.getElementById("ingestGhStatus");
+      if (!repo) return;
+      st.className = "status-line";
+      st.textContent = `Fetching ${repo} via GitHub OAuth → archiving in Box → indexing in Pinecone…`;
+      document.getElementById("ingestGhBtn").disabled = true;
+      try {
+        const { data } = await api("/api/ingest/github", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ repo })
+        });
+        st.className = "status-line " + (data.ok ? "ok" : "err");
+        st.textContent = data.ok
+          ? `Ingested ${data.github.full_name} (★${data.github.stars}) → Box #${data.box.file_id} + ${data.pinecone.chunks_upserted} Pinecone vectors!`
+          : `GitHub ingest error: ${data.error}`;
+        loadTelemetry();
+      } finally {
+        document.getElementById("ingestGhBtn").disabled = false;
+      }
+    }
+
+    async function loadBoxFiles() {
+      const tbody = document.getElementById("boxTableBody");
+      const { data } = await api("/api/box/files");
+      if (!data.ok) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--rose);">Could not load Box folder.</td></tr>`;
+        return;
+      }
+      if (!data.files.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No files in Box folder yet. Ingest a document or repo!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.files.map(f => `
+        <tr>
+          <td><strong>${esc(f.name)}</strong><div style="font-size:11.5px; color:var(--muted);">${esc(f.modified_at || "")}</div></td>
+          <td><code>${esc(f.id)}</code></td>
+          <td>${(Number(f.size || 0) / 1024).toFixed(1)} KB</td>
+          <td>${f.indexed_in_pinecone ? `<span class="badge">Indexed (${f.chunks} chunks · v${f.version_num})</span>` : `<span class="badge err">Not indexed yet</span>`}</td>
+          <td><button class="btn sm ghost" type="button" onclick="openBoxFile('${esc(f.id)}')">📄 Read Live from Box</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function syncBoxToPinecone() {
+      const st = document.getElementById("boxSyncStatus");
+      st.className = "status-line";
+      st.textContent = "Scanning Box folder and embedding any unindexed files into Pinecone…";
+      const { data } = await api("/api/box/sync", { method: "POST" });
+      st.className = "status-line " + (data.ok ? "ok" : "err");
+      st.textContent = data.ok
+        ? `Box sync complete: ${data.box_total_files} total files, ${data.synced_count} newly indexed, ${data.skipped_existing} already synced.`
+        : `Sync error: ${data.error}`;
+      loadBoxFiles();
+      loadTelemetry();
+    }
+
+    window.openBoxFile = async function(fileId) {
+      const modal = document.getElementById("fileModal");
+      document.getElementById("modalTitle").textContent = `Loading Box #${fileId}…`;
+      document.getElementById("modalMeta").textContent = "Downloading live bytes via Fly.io Box OAuth Connector…";
+      document.getElementById("modalContent").textContent = "";
+      modal.classList.add("open");
+      const { data } = await api(`/api/box/file/${encodeURIComponent(fileId)}`);
+      if (!data.ok) {
+        document.getElementById("modalTitle").textContent = "Download Error";
+        document.getElementById("modalContent").textContent = data.error || "Failed to read file from Box.";
+        return;
+      }
+      document.getElementById("modalTitle").textContent = data.name;
+      document.getElementById("modalMeta").textContent = `Box File ID: ${data.file_id} · ${(data.size / 1024).toFixed(1)} KB · Modified: ${data.modified_at || "n/a"}`;
+      document.getElementById("modalContent").textContent = data.content;
+    };
+
+    async function loadWorkosAudit() {
+      const { data } = await api("/api/workos/policy");
+      const w = data.workos || {};
+      document.getElementById("authkitLink").href = w.authkit_url || "#";
+      document.getElementById("workosCardBody").innerHTML = `
+        <div style="display:grid; gap:8px;">
+          <div><strong>Verified Actor:</strong> ${esc(w.actor_name)} (${esc(w.actor_email)}) ${w.email_verified ? '<span class="badge">Email Verified</span>' : ''}</div>
+          <div><strong>WorkOS User ID:</strong> <code>${esc(w.actor_id)}</code></div>
+          <div><strong>Organization:</strong> ${esc(w.org_name)} (<code>${esc(w.org_id)}</code>)</div>
+          <div><strong>Users / Orgs in Env:</strong> ${esc(w.user_count)} user(s), ${esc(w.org_count)} organization(s)</div>
+        </div>
+      `;
+      document.getElementById("chainSummaryPre").textContent = JSON.stringify(data.audit_chain, null, 2);
+      const tbody = document.getElementById("auditTableBody");
+      const logs = data.audit_log || [];
+      tbody.innerHTML = logs.length ? logs.map(e => `
+        <tr>
+          <td><code>${esc(e.timestamp)}</code></td>
+          <td><strong>${esc(e.action)}</strong></td>
+          <td><code>${esc(e.connector)}</code></td>
+          <td>${esc(e.actor_email)}</td>
+          <td>${esc(e.summary)}</td>
+          <td><code>${esc(String(e.entry_hash || "").slice(0, 14))}…</code></td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" style="color:var(--muted);">No audit events yet.</td></tr>`;
+    }
+
+    async function loadProof() {
+      const { data } = await api("/api/vault/proof");
+      document.getElementById("proofPre").textContent = JSON.stringify(data, null, 2);
+    }
+
+    // Bind events
+    document.getElementById("refreshAllBtn").addEventListener("click", loadTelemetry);
+    document.getElementById("searchBtn").addEventListener("click", () => runSearch());
+    document.getElementById("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+    document.getElementById("recordBtn").addEventListener("click", toggleVoiceRecord);
+    document.getElementById("speakAnswerBtn").addEventListener("click", speakLastAnswer);
+    document.getElementById("archiveDigestBtn").addEventListener("click", archiveLastDigest);
+    document.getElementById("ingestDocBtn").addEventListener("click", ingestDoc);
+    document.getElementById("ingestGhBtn").addEventListener("click", ingestGithub);
+    document.getElementById("refreshBoxBtn").addEventListener("click", loadBoxFiles);
+    document.getElementById("syncBoxBtn").addEventListener("click", syncBoxToPinecone);
+    document.getElementById("refreshWorkosBtn").addEventListener("click", loadWorkosAudit);
+    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("fileModal").classList.remove("open"));
+    document.getElementById("fileModal").addEventListener("click", e => { if (e.target.id === "fileModal") e.target.classList.remove("open"); });
+
+    document.querySelectorAll(".q-chip").forEach(ch => ch.addEventListener("click", () => runSearch(ch.textContent)));
+    document.querySelectorAll(".gh-chip").forEach(ch => ch.addEventListener("click", () => { document.getElementById("ghRepoInput").value = ch.textContent; }));
+    document.querySelectorAll(".tpl-chip").forEach(ch => ch.addEventListener("click", () => {
+      const t = TEMPLATES[ch.dataset.tpl];
+      if (!t) return;
+      document.getElementById("docTitle").value = t.title;
+      document.getElementById("docCategory").value = t.category;
+      document.getElementById("docContent").value = t.content;
+    }));
+
+    loadTelemetry();
+  </script>
+</body>
+</html>
