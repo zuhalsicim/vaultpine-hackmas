@@ -133,7 +133,11 @@ def chunk_text(text: str, max_chars: int = 650, overlap: int = 100) -> list[str]
         else:
             if current:
                 chunks.append(current.strip())
-                tail = current[-overlap:].strip() if overlap > 0 and len(current) > overlap else ""
+                tail = ""
+                if overlap > 0 and len(current) > overlap:
+                    raw_tail = current[-overlap:]
+                    sp_idx = raw_tail.find(" ")
+                    tail = raw_tail[sp_idx + 1 :].strip() if sp_idx != -1 else raw_tail.strip()
                 current = f"{tail}\n\n{para}".strip() if tail and len(tail) + len(para) + 2 <= max_chars else para
             else:
                 current = para
@@ -1208,7 +1212,8 @@ class VaultPineEngine:
             f"Top grounded match ({lead['rerank_score']:.2%} cross-encoder confidence) comes from \"{lead['title']}\" (Box file #{lead['box_file_id']}):"
         ]
         for idx, hit in enumerate(top_hits, start=1):
-            clean_snip = re.sub(r"\s+", " ", hit["snippet"]).strip()
+            clean_snip = re.sub(r"[#*_`]+", "", hit["snippet"])
+            clean_snip = re.sub(r"\s+", " ", clean_snip).strip()
             if len(clean_snip) > 260:
                 clean_snip = clean_snip[:257].rsplit(" ", 1)[0] + "..."
             synthesis_lines.append(
