@@ -3,3 +3,4 @@ __pycache__/
 data/
 *.db
 .env
+HACKMAS_SUBMISSION_COPY.md
